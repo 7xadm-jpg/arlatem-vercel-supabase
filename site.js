@@ -110,15 +110,17 @@ function productImage(product) {
   return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
 }
 
-function buildWhatsAppLink(message) {
- 
-  const number = String(state.content?.settings?.whatsappNumber || '').replace(/\D/g, '');
+const siteQuoteNumber = '5531994677779';
+const siteQuoteMessage = 'Olá, vi o site e gostaria de um orçamento de peças.';
+
+function buildWhatsAppLink(message, phone = state.content?.settings?.whatsappNumber) {
+  const number = String(phone || '').replace(/\D/g, '');
   return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 }
 
-function setWhatsAppLink(element, message) {
+function setWhatsAppLink(element) {
   if (!element) return;
-  element.href = buildWhatsAppLink(message);
+  element.href = buildWhatsAppLink(siteQuoteMessage, siteQuoteNumber);
   element.target = '_blank';
   element.rel = 'noopener noreferrer';
 }
@@ -222,8 +224,8 @@ function renderHero() {
     .map((tag) => `<button type="button" class="tag-pill search-chip">${tag}</button>`)
     .join('');
 
-  setWhatsAppLink(document.getElementById('navWhatsapp'), 'Olá! Quero solicitar um orçamento na ARLATEM.');
-  setWhatsAppLink(document.getElementById('heroWhatsapp'), 'Olá! Quero solicitar um orçamento para peças do sistema de ARLA.');
+  setWhatsAppLink(document.getElementById('navWhatsapp'));
+  setWhatsAppLink(document.getElementById('heroWhatsapp'));
 }
 
 function renderHighlights() {
@@ -284,7 +286,7 @@ function renderBanner() {
   document.getElementById('bannerEyebrow').textContent = banner.eyebrow;
   document.getElementById('bannerTitle').textContent = banner.title;
   document.getElementById('bannerSubtitle').textContent = banner.subtitle;
-  setWhatsAppLink(document.getElementById('bannerWhatsapp'), 'Olá! Não encontrei minha peça no catálogo e preciso de ajuda para localizar.');
+  setWhatsAppLink(document.getElementById('bannerWhatsapp'));
 }
 
 function renderAbout() {
@@ -589,10 +591,10 @@ function handleModal() {
 function setupMisc() {
   const { settings } = state.content;
   document.getElementById('currentYear').textContent = new Date().getFullYear();
-  document.getElementById('contactWhatsapp').textContent = `WhatsApp: ${formatPhone(settings.whatsappNumber)}`;
-  setWhatsAppLink(document.getElementById('contactWhatsapp'), 'Olá! Preciso de um orçamento na ARLATEM.');
-  setWhatsAppLink(document.getElementById('footerWhatsapp'), 'Olá! Quero falar com a ARLATEM.');
-  setWhatsAppLink(document.getElementById('floatingWhatsapp'), 'Olá! Quero solicitar um orçamento para peças do sistema de ARLA.');
+  document.getElementById('contactWhatsapp').textContent = `WhatsApp: ${formatPhone(siteQuoteNumber)}`;
+  setWhatsAppLink(document.getElementById('contactWhatsapp'));
+  setWhatsAppLink(document.getElementById('footerWhatsapp'));
+  setWhatsAppLink(document.getElementById('floatingWhatsapp'));
   const email = document.getElementById('contactEmail');
   email.textContent = settings.email;
   email.href = `mailto:${settings.email}`;
