@@ -99,16 +99,27 @@ function productImage(product) {
 const siteQuoteNumber = '5531994677779';
 const siteQuoteMessage = 'Olá, vi o site e gostaria de um orçamento de peças.';
 
-function buildWhatsAppLink(message, phone = state.content?.settings?.whatsappNumber) {
-  const number = String(phone || '').replace(/\D/g, '');
-  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+const { categoryTag, link: whatsAppLink } = window.ArlaWhatsApp;
+
+function buildWhatsAppLink(message, tag, phone = state.content?.settings?.whatsappNumber) {
+  return whatsAppLink(message, phone, tag);
 }
 
-function setWhatsAppLink(element) {
-  if (!element) return;
-  element.href = buildWhatsAppLink(siteQuoteMessage, siteQuoteNumber);
-  element.target = '_blank';
-  element.rel = 'noopener noreferrer';
+function catalogQuoteTag() {
+  const pathCategory = window.location.pathname.split('/').filter(Boolean)[0];
+  return categoryTag(state.category || pathCategory) || (state.category ? '#AT3' : '#AT2');
+}
+
+function updateQuoteLinks() {
+  const tag = catalogQuoteTag();
+  const href = buildWhatsAppLink(siteQuoteMessage, tag, siteQuoteNumber);
+  ['navWhatsapp', 'contactWhatsapp', 'footerWhatsapp', 'floatingWhatsapp'].forEach((id) => {
+    const element = document.getElementById(id);
+    if (!element) return;
+    element.href = href;
+    element.target = '_blank';
+    element.rel = 'noopener noreferrer';
+  });
 }
 
 function normalizeSocialUrl(value, platform) {
@@ -326,7 +337,6 @@ function renderHeroStats() {
     if (context) context.hidden = true;
     if (breadcrumbWrap) breadcrumbWrap.hidden = true;
   }
-  setWhatsAppLink(document.getElementById('navWhatsapp'));
 }
 
 function uniqueValues(field) {
@@ -385,6 +395,7 @@ function getFilteredProducts() {
 }
 
 function renderProducts() {
+  updateQuoteLinks();
   const filtered = getFilteredProducts();
   const totalPages = Math.max(1, Math.ceil(filtered.length / state.perPage));
   if (state.page > totalPages) state.page = totalPages;
@@ -407,7 +418,7 @@ function renderProducts() {
         <span class="empty-kicker">Atendimento sob consulta</span>
         <h3>${emptyTitle}</h3>
         <p>${emptyText}</p>
-        <a class="btn btn-primary" href="${buildWhatsAppLink(`Olá! Preciso de ajuda para localizar uma peça da categoria ${state.category || 'do catálogo'}.`)}" target="_blank" rel="noopener noreferrer">Localizar uma peça</a>
+        <a class="btn btn-primary" href="${buildWhatsAppLink(`Olá! Preciso de ajuda para localizar uma peça da categoria ${state.category || 'do catálogo'}.`, catalogQuoteTag())}" target="_blank" rel="noopener noreferrer">Localizar uma peça</a>
       </div>
     `;
     refs.paginationWrap.innerHTML = '';
@@ -435,7 +446,7 @@ function renderProducts() {
         </div>
         <div class="product-actions">
           <button class="btn-card details-trigger" data-id="${product.id}">Detalhes da peça</button>
-          <a class="btn-card primary" href="${buildWhatsAppLink(`Olá! Quero solicitar orçamento para ${product.name} (${product.code || ''}).`)}" target="_blank" rel="noopener noreferrer">Pedir orçamento</a>
+          <a class="btn-card primary" href="${buildWhatsAppLink(`Olá! Quero solicitar orçamento para ${product.name} (${product.code || ''}).`, categoryTag(product.category) || catalogQuoteTag())}" target="_blank" rel="noopener noreferrer">Pedir orçamento</a>
         </div>
       </div>
     </article>
@@ -529,7 +540,7 @@ function openProductModal(productId) {
         </div>
         <div class="product-tags">${(product.tags || []).map((tag) => `<span class="tag-pill">${tag}</span>`).join('')}</div>
         <div class="modal-actions">
-          <a class="btn btn-primary" href="${buildWhatsAppLink(`Olá! Quero orçamento para ${product.name} (${product.code || ''}).`)}" target="_blank" rel="noopener noreferrer">Solicitar orçamento</a>
+          <a class="btn btn-primary" href="${buildWhatsAppLink(`Olá! Quero orçamento para ${product.name} (${product.code || ''}).`, categoryTag(product.category) || catalogQuoteTag())}" target="_blank" rel="noopener noreferrer">Solicitar orçamento</a>
           <a class="btn btn-secondary" href="/catalogo/">Continuar navegando</a>
         </div>
       </div>
@@ -551,9 +562,6 @@ function setupMisc() {
   const { settings } = state.content;
   document.getElementById('currentYear').textContent = new Date().getFullYear();
   document.getElementById('contactWhatsapp').textContent = `WhatsApp: ${formatPhone(siteQuoteNumber)}`;
-  setWhatsAppLink(document.getElementById('contactWhatsapp'));
-  setWhatsAppLink(document.getElementById('footerWhatsapp'));
-  setWhatsAppLink(document.getElementById('floatingWhatsapp'));
 
   const email = document.getElementById('contactEmail');
   email.textContent = settings.email;
