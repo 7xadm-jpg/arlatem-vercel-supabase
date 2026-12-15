@@ -31,9 +31,12 @@ function normalizeText(value) {
     .trim();
 }
 
-function buildWhatsAppLink(message) {
-  const number = String(state.content?.settings?.whatsappNumber || '').replace(/\D/g, '');
-  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+const { categoryTag, link: whatsAppLink } = window.ArlaWhatsApp;
+
+function buildWhatsAppLink(message, category = state.categoryName) {
+  const phone = state.content?.settings?.whatsappNumber;
+  const tag = categoryTag(category) || categoryTag(state.categoryName) || '#AT3';
+  return whatsAppLink(message, phone, tag);
 }
 
 function setWhatsAppLink(element, message) {
@@ -159,7 +162,7 @@ function renderProducts() {
         </div>
         <div class="product-actions">
           <button class="btn-card details-trigger" data-id="${product.id}">Ver detalhes</button>
-          <a class="btn-card primary" href="${buildWhatsAppLink(`Olá! Quero orçamento para ${product.name} (${product.code || ''}).`)}" target="_blank" rel="noopener noreferrer">Solicitar orçamento</a>
+          <a class="btn-card primary" href="${buildWhatsAppLink(`Olá! Quero orçamento para ${product.name} (${product.code || ''}).`, product.category)}" target="_blank" rel="noopener noreferrer">Solicitar orçamento</a>
         </div>
       </div>
     </article>
@@ -249,7 +252,7 @@ function openProductModal(productId) {
         </div>
         <div class="product-tags">${(product.tags || []).map((tag) => `<span class="tag-pill">${tag}</span>`).join('')}</div>
         <div class="modal-actions">
-          <a class="btn btn-primary" href="${buildWhatsAppLink(`Olá! Quero orçamento para ${product.name} (${product.code || ''}).`)}" target="_blank" rel="noopener noreferrer">Solicitar orçamento</a>
+          <a class="btn btn-primary" href="${buildWhatsAppLink(`Olá! Quero orçamento para ${product.name} (${product.code || ''}).`, product.category)}" target="_blank" rel="noopener noreferrer">Solicitar orçamento</a>
           <a class="btn btn-secondary" href="${window.location.pathname}">Continuar navegando</a>
         </div>
       </div>

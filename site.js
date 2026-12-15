@@ -113,16 +113,23 @@ function productImage(product) {
 const siteQuoteNumber = '5531994677779';
 const siteQuoteMessage = 'Olá, vi o site e gostaria de um orçamento de peças.';
 
-function buildWhatsAppLink(message, phone = state.content?.settings?.whatsappNumber) {
-  const number = String(phone || '').replace(/\D/g, '');
-  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+const { categoryTag, link: whatsAppLink } = window.ArlaWhatsApp;
+
+function buildWhatsAppLink(message, tag, phone = state.content?.settings?.whatsappNumber) {
+  return whatsAppLink(message, phone, tag);
 }
 
-function setWhatsAppLink(element) {
-  if (!element) return;
-  element.href = buildWhatsAppLink(siteQuoteMessage, siteQuoteNumber);
-  element.target = '_blank';
-  element.rel = 'noopener noreferrer';
+function updateQuoteLinks() {
+  const sectionTags = { '#categorias': '#AT3', '#produtos': '#AT2' };
+  const tag = sectionTags[window.location.hash] || '#AT1';
+  const href = buildWhatsAppLink(siteQuoteMessage, tag, siteQuoteNumber);
+  ['navWhatsapp', 'contactWhatsapp', 'footerWhatsapp', 'floatingWhatsapp', 'heroWhatsapp', 'bannerWhatsapp'].forEach((id) => {
+    const element = document.getElementById(id);
+    if (!element) return;
+    element.href = href;
+    element.target = '_blank';
+    element.rel = 'noopener noreferrer';
+  });
 }
 
 async function loadData() {
@@ -191,6 +198,7 @@ function renderAll() {
   renderTestimonials();
   setupFilters();
   setupMisc();
+  updateQuoteLinks();
   setupObserver();
 }
 
@@ -224,8 +232,6 @@ function renderHero() {
     .map((tag) => `<button type="button" class="tag-pill search-chip">${tag}</button>`)
     .join('');
 
-  setWhatsAppLink(document.getElementById('navWhatsapp'));
-  setWhatsAppLink(document.getElementById('heroWhatsapp'));
 }
 
 function renderHighlights() {
@@ -286,7 +292,6 @@ function renderBanner() {
   document.getElementById('bannerEyebrow').textContent = banner.eyebrow;
   document.getElementById('bannerTitle').textContent = banner.title;
   document.getElementById('bannerSubtitle').textContent = banner.subtitle;
-  setWhatsAppLink(document.getElementById('bannerWhatsapp'));
 }
 
 function renderAbout() {
@@ -356,7 +361,7 @@ function renderProducts() {
       <div class="no-results">
         <h3>Nenhum item encontrado</h3>
         <p>Tente ajustar os filtros, pesquisar por código ou solicitar ajuda pelo WhatsApp.</p>
-        <a class="btn btn-primary" href="${buildWhatsAppLink('Olá! Não encontrei a peça desejada no catálogo e preciso de ajuda.')}" target="_blank" rel="noopener noreferrer">Solicitar ajuda</a>
+        <a class="btn btn-primary" href="${buildWhatsAppLink('Olá! Não encontrei a peça desejada no catálogo e preciso de ajuda.', categoryTag(state.category) || '#AT2')}" target="_blank" rel="noopener noreferrer">Solicitar ajuda</a>
       </div>`;
     return;
   }
@@ -382,7 +387,7 @@ function renderProducts() {
         </div>
         <div class="product-actions">
           <button class="btn-card details-trigger" data-id="${product.id}">Detalhes da peça</button>
-          <a class="btn-card primary" href="${buildWhatsAppLink(`Olá! Quero solicitar orçamento para ${product.name} (${product.code}).`)}" target="_blank" rel="noopener noreferrer">Pedir orçamento</a>
+          <a class="btn-card primary" href="${buildWhatsAppLink(`Olá! Quero solicitar orçamento para ${product.name} (${product.code}).`, categoryTag(product.category) || '#AT2')}" target="_blank" rel="noopener noreferrer">Pedir orçamento</a>
         </div>
       </div>
     </article>
@@ -464,6 +469,7 @@ function resetFilters() {
 }
 
 function bindFilterEvents() {
+  window.addEventListener('hashchange', updateQuoteLinks);
   refs.catalogSearch.addEventListener('input', () => { syncStateFromInputs(); renderProducts(); });
   Object.entries(filterElements).forEach(([field, element]) => {
     element.addEventListener('change', () => { state[field] = element.value; renderProducts(); });
@@ -498,7 +504,7 @@ function openProductModal(productId) {
         </div>
         <div class="product-tags">${(product.tags || []).map((tag) => `<span class="tag-pill">${tag}</span>`).join('')}</div>
         <div class="modal-actions">
-          <a class="btn btn-primary" href="${buildWhatsAppLink(`Olá! Quero orçamento para ${product.name} (${product.code}).`)}" target="_blank" rel="noopener noreferrer">Solicitar orçamento</a>
+          <a class="btn btn-primary" href="${buildWhatsAppLink(`Olá! Quero orçamento para ${product.name} (${product.code}).`, categoryTag(product.category) || '#AT2')}" target="_blank" rel="noopener noreferrer">Solicitar orçamento</a>
           <a class="btn btn-secondary" href="#produtos">Continuar navegando</a>
         </div>
       </div>
@@ -592,9 +598,6 @@ function setupMisc() {
   const { settings } = state.content;
   document.getElementById('currentYear').textContent = new Date().getFullYear();
   document.getElementById('contactWhatsapp').textContent = `WhatsApp: ${formatPhone(siteQuoteNumber)}`;
-  setWhatsAppLink(document.getElementById('contactWhatsapp'));
-  setWhatsAppLink(document.getElementById('footerWhatsapp'));
-  setWhatsAppLink(document.getElementById('floatingWhatsapp'));
   const email = document.getElementById('contactEmail');
   email.textContent = settings.email;
   email.href = `mailto:${settings.email}`;
